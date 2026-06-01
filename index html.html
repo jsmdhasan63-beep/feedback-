@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vision Studio – Client Feedback</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0c0c10;
+      --surface: #13131a;
+      --surface2: #1a1a24;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --accent: #8B5CF6;
+      --accent2: #a78bfa;
+      --accent-glow: rgba(139,92,246,0.25);
+      --text: #f0f0f5;
+      --muted: #888899;
+      --muted2: #555566;
+      --gold: #F59E0B;
+      --gold-dim: #78490a;
+      --success: #10b981;
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(139,92,246,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139,92,246,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glow orb */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(ellipse, rgba(139,92,246,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 5rem;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 2.5rem;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(139,92,246,0.4);
+      flex-shrink: 0;
+    }
+
+    .logo svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 1.8; }
+
+    .header-text h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .header-text p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-badge {
+      margin-left: auto;
+      background: rgba(139,92,246,0.12);
+      border: 1px solid rgba(139,92,246,0.3);
+      color: var(--accent2);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 3px;
+      background: var(--surface2);
+      border-radius: 99px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+      animation: fadeIn 0.8s ease 0.2s both;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #8B5CF6, #a78bfa);
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .card:hover { border-color: var(--border2); }
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+    .card:nth-child(4) { animation-delay: 0.4s; }
+    .card:nth-child(5) { animation-delay: 0.5s; }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Form fields */
+    .field { margin-bottom: 1rem; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 400;
+    }
+
+    .field label .req {
+      color: var(--accent2);
+      margin-left: 3px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder { color: var(--muted2); }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: rgba(139,92,246,0.5);
+      box-shadow: 0 0 0 3px rgba(139,92,246,0.1);
+    }
+
+    .field textarea { min-height: 90px; resize: vertical; }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Star rating */
+    .rating-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rating-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .rating-item:first-child { padding-top: 0; }
+
+    .rating-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .rating-name .icon {
+      width: 28px;
+      height: 28px;
+      background: var(--surface2);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .stars {
+      display: flex;
+      gap: 5px;
+      direction: ltr;
+    }
+
+    .star {
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--muted2);
+      transition: color 0.15s, transform 0.1s;
+      user-select: none;
+      line-height: 1;
+    }
+
+    .star:hover { transform: scale(1.15); }
+    .star.lit { color: var(--gold); }
+    .star.hover-lit { color: #fcd34d; }
+
+    .rating-val {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      min-width: 58px;
+      text-align: right;
+      margin-left: 10px;
+    }
+
+    /* Overall score */
+    .score-display {
+      background: linear-gradient(135deg, rgba(139,92,246,0.08), rgba(109,40,217,0.04));
+      border: 1px solid rgba(139,92,246,0.2);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .score-big {
+      font-family: 'Syne', sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--accent2);
+      line-height: 1;
+      min-width: 56px;
+    }
+
+    .score-info { flex: 1; }
+    .score-info .score-label { font-size: 15px; font-weight: 500; color: var(--text); }
+    .score-info .score-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .score-stars { display: flex; gap: 3px; margin-top: 5px; }
+    .score-star { font-size: 14px; color: var(--muted2); }
+    .score-star.lit { color: var(--gold); }
+
+    /* Recommend chips */
+    .chip-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .chip {
+      padding: 7px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip:hover { border-color: var(--border2); color: var(--text); }
+
+    .chip.active {
+      background: rgba(139,92,246,0.12);
+      border-color: rgba(139,92,246,0.4);
+      color: var(--accent2);
+    }
+
+    /* Submit button */
+    .submit-wrap {
+      animation: fadeUp 0.5s ease 0.6s both;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #8B5CF6, #7C3AED);
+      border: none;
+      border-radius: var(--radius);
+      padding: 15px;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: all 0.2s;
+      box-shadow: 0 4px 24px rgba(139,92,246,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 32px rgba(139,92,246,0.45);
+    }
+
+    .submit-btn:active { transform: scale(0.98); }
+
+    .submit-btn svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--success);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 32px rgba(16,185,129,0.3);
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.5; }
+
+    /* Success screen */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 4rem 2rem;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      background: rgba(16,185,129,0.12);
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+
+    .success-icon svg { width: 32px; height: 32px; fill: none; stroke: var(--success); stroke-width: 2; }
+
+    .success-screen h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .success-screen p { color: var(--muted); font-size: 15px; }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 12px;
+      color: var(--muted2);
+      animation: fadeIn 1s ease 0.8s both;
+    }
+
+    /* Animations */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* Mobile */
+    @media (max-width: 520px) {
+      .page-wrap { padding: 2rem 1rem 4rem; }
+      .field-row { grid-template-columns: 1fr; }
+      .header-badge { display: none; }
+      .score-big { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.069A1 1 0 0121 8.87v6.26a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg>
+    </div>
+    <div class="header-text">
+      <h1>Vision Studio</h1>
+      <p>Client feedback form</p>
+    </div>
+    <div class="header-badge">✦ Confidential</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Form -->
+  <div id="formContent">
+
+    <!-- Client Info -->
+    <div class="card">
+      <div class="card-title">01 &nbsp; Client info</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Your name <span class="req">*</span></label>
+          <input type="text" id="clientName" placeholder="Rahul Sharma" />
+        </div>
+        <div class="field">
+          <label>Email address</label>
+          <input type="email" id="clientEmail" placeholder="you@example.com" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Project / video title</label>
+        <input type="text" id="projectName" placeholder="e.g. Brand reel – June 2026" />
+      </div>
+    </div>
+
+    <!-- Star Ratings -->
+    <div class="card">
+      <div class="card-title">02 &nbsp; Rate your experience</div>
+
+      <div class="rating-item">
+        <div class="rating-name">
+          <div class="icon">✂️</div>
+          Editing quality
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <div class="stars" data-cat="editing">
+            <span class="star" data-val="1">★</span>
+            <span class="star" data-val="2">★</span>
+            <span class="star" data-val="3">★</span>
+            <span class="star" data-val="4">★</span>
+            <span class="star" data-val="5">★</span>
+          </div>
+          <div class="rating-val" id="lbl-editing">—</div>
+        </div>
+      </div>
+
+      <div class="rating-item">
+        <div class="rating-name">
+          <div class="icon">🎨</div>
+          Color grading
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <div class="stars" data-cat="color">
+            <span class="star" data-val="1">★</span>
+            <span class="star" data-val="2">★</span>
+            <span class="star" data-val="3">★</span>
+            <span class="star" data-val="4">★</span>
+            <span class="star" data-val="5">★</span>
+          </div>
+          <div class="rating-val" id="lbl-color">—</div>
+        </div>
+      </div>
+
+      <div class="rating-item">
+        <div class="rating-name">
+          <div class="icon">🔊</div>
+          Audio &amp; music
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <div class="stars" data-cat="audio">
+            <span class="star" data-val="1">★</span>
+            <span class="star" data-val="2">★</span>
+            <span class="star" data-val="3">★</span>
+            <span class="star" data-val="4">★</span>
+            <span class="star" data-val="5">★</span>
+          </div>
+          <div class="rating-val" id="lbl-audio">—</div>
+        </div>
+      </div>
+
+      <div class="rating-item">
+        <div class="rating-name">
+          <div class="icon">⏱️</div>
+          Timing &amp; delivery
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <div class="stars" data-cat="timing">
+            <span class="star" data-val="1">★</span>
+            <span class="star" data-val="2">★</span>
+            <span class="star" data-val="3">★</span>
+            <span class="star" data-val="4">★</span>
+            <span class="star" data-val="5">★</span>
+          </div>
+          <div class="rating-val" id="lbl-timing">—</div>
+        </div>
+      </div>
+
+      <div class="rating-item">
+        <div class="rating-name">
+          <div class="icon">💬</div>
+          Communication
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <div class="stars" data-cat="communication">
+            <span class="star" data-val="1">★</span>
+            <span class="star" data-val="2">★</span>
+            <span class="star" data-val="3">★</span>
+            <span class="star" data-val="4">★</span>
+            <span class="star" data-val="5">★</span>
+          </div>
+          <div class="rating-val" id="lbl-communication">—</div>
+        </div>
+      </div>
+
+      <!-- Overall score -->
+      <div class="score-display">
+        <div class="score-big" id="scoreNum">—</div>
+        <div class="score-info">
+          <div class="score-label" id="scoreLabel">No ratings yet</div>
+          <div class="score-sub">Overall score out of 5</div>
+          <div class="score-stars" id="scoreStars">
+            <span class="score-star">★</span>
+            <span class="score-star">★</span>
+            <span class="score-star">★</span>
+            <span class="score-star">★</span>
+            <span class="score-star">★</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Written feedback -->
+    <div class="card">
+      <div class="card-title">03 &nbsp; Written feedback</div>
+      <div class="field">
+        <label>What did you like most?</label>
+        <textarea id="liked" placeholder="e.g. The transitions were smooth and perfectly matched the mood..."></textarea>
+      </div>
+      <div class="field">
+        <label>What could be improved?</label>
+        <textarea id="improve" placeholder="e.g. A slightly faster cut in the opening scene would help..."></textarea>
+      </div>
+    </div>
+
+    <!-- Recommend -->
+    <div class="card">
+      <div class="card-title">04 &nbsp; Recommendation</div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:1rem;">Would you recommend Vision Studio to others?</p>
+      <div class="chip-group" id="chipGroup">
+        <div class="chip" data-val="definitely">👍 Definitely yes</div>
+        <div class="chip" data-val="probably">🙂 Probably yes</div>
+        <div class="chip" data-val="unsure">🤔 Not sure</div>
+        <div class="chip" data-val="no">👎 No</div>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="submit-wrap">
+      <button class="submit-btn" id="submitBtn">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Submit feedback
+      </button>
+    </div>
+
+    <div class="footer">Vision Studio &nbsp;·&nbsp; Your feedback is kept confidential</div>
+
+  </div>
+
+  <!-- Success screen -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2>Thank you! 🎬</h2>
+    <p style="margin-bottom:0.5rem;">Your feedback has been submitted successfully.</p>
+    <p>We appreciate you taking the time — it helps us create better work for you.</p>
+    <p style="margin-top:2rem;font-size:12px;color:var(--muted2);">— Vision Studio Team</p>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  Feedback submitted!
+</div>
+
+<script>
+  const ratings = { editing: 0, color: 0, audio: 0, timing: 0, communication: 0 };
+  const labels = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
+
+  // Stars
+  document.querySelectorAll('.stars').forEach(group => {
+    const cat = group.dataset.cat;
+    const stars = group.querySelectorAll('.star');
+    const lbl = document.getElementById('lbl-' + cat);
+
+    stars.forEach((star, idx) => {
+      star.addEventListener('mouseenter', () => {
+        stars.forEach((s, i) => {
+          s.classList.remove('lit', 'hover-lit');
+          if (i <= idx) s.classList.add('hover-lit');
+        });
+      });
+      star.addEventListener('mouseleave', () => {
+        stars.forEach((s, i) => {
+          s.classList.remove('hover-lit');
+          s.classList.toggle('lit', i < ratings[cat]);
+        });
+      });
+      star.addEventListener('click', () => {
+        ratings[cat] = idx + 1;
+        stars.forEach((s, i) => {
+          s.classList.remove('hover-lit');
+          s.classList.toggle('lit', i <= idx);
+        });
+        lbl.textContent = labels[idx + 1];
+        updateOverall();
+        updateProgress();
+      });
+    });
+  });
+
+  function updateOverall() {
+    const vals = Object.values(ratings).filter(v => v > 0);
+    const scoreEl = document.getElementById('scoreNum');
+    const labelEl = document.getElementById('scoreLabel');
+    const scoreStars = document.querySelectorAll('.score-star');
+    if (!vals.length) {
+      scoreEl.textContent = '—';
+      labelEl.textContent = 'No ratings yet';
+      scoreStars.forEach(s => s.classList.remove('lit'));
+      return;
+    }
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const rounded = Math.round(avg * 10) / 10;
+    scoreEl.textContent = rounded.toFixed(1);
+    labelEl.textContent = labels[Math.round(avg)];
+    scoreStars.forEach((s, i) => s.classList.toggle('lit', i < Math.round(avg)));
+  }
+
+  // Chips
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      updateProgress();
+    });
+  });
+
+  // Progress
+  function updateProgress() {
+    let score = 0;
+    const name = document.getElementById('clientName').value.trim();
+    if (name) score += 20;
+    const rated = Object.values(ratings).filter(v => v > 0).length;
+    score += Math.round((rated / 5) * 50);
+    const recommend = document.querySelector('.chip.active');
+    if (recommend) score += 15;
+    const liked = document.getElementById('liked').value.trim();
+    if (liked) score += 15;
+    document.getElementById('progressFill').style.width = Math.min(score, 100) + '%';
+  }
+
+  document.getElementById('clientName').addEventListener('input', updateProgress);
+  document.getElementById('liked').addEventListener('input', updateProgress);
+
+  // Submit
+  document.getElementById('submitBtn').addEventListener('click', () => {
+    const name = document.getElementById('clientName').value.trim();
+    if (!name) {
+      document.getElementById('clientName').focus();
+      document.getElementById('clientName').style.borderColor = 'rgba(239,68,68,0.6)';
+      document.getElementById('clientName').style.boxShadow = '0 0 0 3px rgba(239,68,68,0.1)';
+      setTimeout(() => {
+        document.getElementById('clientName').style.borderColor = '';
+        document.getElementById('clientName').style.boxShadow = '';
+      }, 2000);
+      return;
+    }
+
+    document.getElementById('progressFill').style.width = '100%';
+
+    setTimeout(() => {
+      document.getElementById('formContent').style.display = 'none';
+      document.getElementById('successScreen').style.display = 'block';
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }, 300);
+  });
+</script>
+</body>
+</html>
